@@ -4,6 +4,7 @@ import lombok.Builder;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 @Builder
 public record CompanyDto(
@@ -18,6 +19,7 @@ public record CompanyDto(
         String description,
         Integer employees,
         String website,
-        Instant createdAt
+        Instant createdAt,
+        List<JobDto> jobs
 ) {
 }

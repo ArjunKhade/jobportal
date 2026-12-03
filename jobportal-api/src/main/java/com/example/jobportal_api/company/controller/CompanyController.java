@@ -18,7 +18,7 @@ public class CompanyController {
     private final ICompanyService companyService;
 
     @GetMapping(version = "1.0")
-    public ResponseEntity<List<CompanyDto>> getAllCompanies(){
+    public ResponseEntity<List<CompanyDto>> getAllCompanies() {
         List<CompanyDto> allComapanies = companyService.getAllComapanies();
         return ResponseEntity.ok().body(allComapanies);
     }
