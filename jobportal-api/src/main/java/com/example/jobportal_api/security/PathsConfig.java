@@ -13,7 +13,10 @@ public class PathsConfig {
         return List.of(
                 "/api/auth/login/public",
                 "/api/auth/register/public",
+                "/api/companies/public",
+                "/api/contacts/public",
                 "/api/swagger-ui.html",
+                "/api/csrf-token/public",
                 "/swagger-ui/**",
                 "/api/v3/api-docs/**",
                 "/swagger-resources/**",
@@ -25,9 +28,7 @@ public class PathsConfig {
     @Bean(name = "securedPaths")
     public List<String> securedPaths() {
         return List.of(
-                "/api/**",
-                "/api/companies/public",
-                "/api/contacts/public"
+                "/api/**"
         );
     }
 

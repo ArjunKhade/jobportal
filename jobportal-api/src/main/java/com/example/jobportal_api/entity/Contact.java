@@ -21,7 +21,7 @@ public class Contact extends BaseEntity {
     private String email;
 
     @Lob
-    @Column(name = "message", nullable = false)
+    @Column(name = "message", nullable = false, columnDefinition = "TEXT")
     private String message;
 
     @Column(name = "name", nullable = false)
