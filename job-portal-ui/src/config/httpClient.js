@@ -29,8 +29,8 @@ const httpClient = axios.create({
 const PUBLIC_ENDPOINTS = [
   "/auth/login",
   "/auth/register",
-  "/companies",
-  "/contacts",
+  "/companies/public",
+  "/contacts/public",
 ];
 
 /**
@@ -121,8 +121,7 @@ httpClient.interceptors.response.use(
   (response) => {
     // Log the response for debugging (can be removed in production)
     console.log(
-      `[HTTP Response] ${response.config.method.toUpperCase()} ${
-        response.config.url
+      `[HTTP Response] ${response.config.method.toUpperCase()} ${response.config.url
       }`,
       {
         status: response.status,

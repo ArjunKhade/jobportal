@@ -18,7 +18,7 @@ public class ContactController {
 
     private final IContactService contactService;
 
-    @PostMapping(version = "1.0")
+    @PostMapping(path = "/public", version = "1.0")
     public ResponseEntity<String> saveContactMessage(@RequestBody @Valid ContactRequestDto contactRequestDto ){
     boolean isSaved = contactService.saveContacts(contactRequestDto);
 
