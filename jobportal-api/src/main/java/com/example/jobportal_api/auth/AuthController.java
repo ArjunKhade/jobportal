@@ -11,6 +11,9 @@ import com.example.jobportal_api.repository.JobPortalUserRepository;
 import com.example.jobportal_api.repository.RoleRepository;
 import com.example.jobportal_api.security.util.JwtUtils;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,6 +37,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@Slf4j
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
@@ -43,9 +47,12 @@ public class AuthController {
     private final RoleRepository roleRepository;
     private final CompromisedPasswordChecker compromisedPasswordChecker;
 
+//    private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
+
     @PostMapping(value = "/login/public", version = "1.0")
     public ResponseEntity<LoginResponseDto> login(@RequestBody LoginRequestDto loginRequestDto){
         try{
+            log.info("In login api");
             Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequestDto.username(),
                     loginRequestDto.password()));
             String jwtToken = jwtUtils.generateJwtToken(authentication);
@@ -70,26 +77,8 @@ public class AuthController {
 
     @PostMapping(value = "/register/public", version = "1.0")
     public ResponseEntity<?> register(@RequestBody RegisterRequestDto registerRequestDto) {
-        CompromisedPasswordDecision decision = compromisedPasswordChecker.check(registerRequestDto.password());
-        if(decision.isCompromised()){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("password", "Choose Strong Password"));
-        }
-        Optional<JobPortalUser> existingUser = jobPortalUserRepository.readUserByEmailOrMobileNumber(registerRequestDto.email(), registerRequestDto.mobileNumber());
-        if(existingUser.isPresent()){
-            HashMap<String, String> errors = new HashMap<>();
-            JobPortalUser jobPortalUser = existingUser.get();
-            if(jobPortalUser.getEmail().equalsIgnoreCase(registerRequestDto.email())){
-                errors.put("email", "Email Already Exist");
-            }
-            if(jobPortalUser.getMobileNumber().equals(registerRequestDto.mobileNumber())){
-                errors.put("Mobile Number", "Mobile Number Already Exist");
-            }
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
-        }
         JobPortalUser jobPortalUser = new JobPortalUser();
         BeanUtils.copyProperties(registerRequestDto, jobPortalUser);
-
         jobPortalUser.setPasswordHash(passwordEncoder.encode(registerRequestDto.password()));
         Role role = roleRepository.findRoleByName(ApplicationConstants.ROLE_JOB_SEEKER)
                 .orElseThrow(() -> new IllegalArgumentException("Role not found" + ApplicationConstants.ROLE_JOB_SEEKER));

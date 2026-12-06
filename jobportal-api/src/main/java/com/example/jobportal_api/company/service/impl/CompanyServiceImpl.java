@@ -7,6 +7,7 @@ import com.example.jobportal_api.entity.Job;
 import com.example.jobportal_api.repository.CompanyRespository;
 import com.example.jobportal_api.company.service.ICompanyService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
