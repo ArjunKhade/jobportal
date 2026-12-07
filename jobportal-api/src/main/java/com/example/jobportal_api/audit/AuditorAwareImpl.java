@@ -1,5 +1,6 @@
 package com.example.jobportal_api.audit;
 
+import com.example.jobportal_api.util.ApplicationUtility;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +16,6 @@ public class AuditorAwareImpl implements AuditorAware<String> {
      */
     @Override
     public Optional<String> getCurrentAuditor() {
-        return Optional.of("Anonymous User");
+        return Optional.of(ApplicationUtility.getLoggedInUser());
     }
 }
