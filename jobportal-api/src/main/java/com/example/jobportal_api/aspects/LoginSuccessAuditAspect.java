@@ -12,13 +12,9 @@ import org.springframework.stereotype.Component;
 @Aspect
 @Component
 @Slf4j
-@RequiredArgsConstructor
 public class LoginSuccessAuditAspect {
 
-    @AfterReturning(
-            pointcut = "execution(* com.example.jobportal_api.auth.AuthController.login(..)))",
-            returning = "response"
-    )
+    @AfterReturning(pointcut = "execution(* com.example.jobportal_api.auth.AuthController.login(..))", returning = "response")
     public void logSuccessfulLogin(JoinPoint joinPoint, Object response) {
 
         if (!(response instanceof ResponseEntity<?> responseEntity)) {

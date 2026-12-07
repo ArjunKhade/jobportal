@@ -1,6 +1,7 @@
 package com.example.jobportal_api.contact.controller;
 import com.example.jobportal_api.contact.service.IContactService;
 import com.example.jobportal_api.dto.ContactRequestDto;
+import com.example.jobportal_api.dto.ContactResponseDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -10,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/contacts")
@@ -30,11 +33,10 @@ public class ContactController {
 
     }
 
-    @GetMapping
-    public ResponseEntity<String> getCantact(@RequestParam
-         @Validated @NotBlank(message = "Status should not be blank")
-          @Size(min = 4, message = "Status length must be greater than 4") String status){
-        return ResponseEntity.ok("Get response"+ status );
+    @GetMapping("/admin")
+    public ResponseEntity<List<ContactResponseDto>> fetchNewContactMsgs() {
+        List<ContactResponseDto> contactResponseDtos = contactService.fetchNewContactMsgs();
+        return ResponseEntity.status(HttpStatus.OK).body(contactResponseDtos);
     }
 
 }

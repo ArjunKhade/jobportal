@@ -3,6 +3,8 @@ package com.example.jobportal_api.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -50,8 +52,14 @@ public class Company extends BaseEntity {
     @Column(name = "WEBSITE", length = 500)
     private String website;
 
-
-    @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
+    /*
+   For @ManyToOne/@OneToOne → Hibernate always uses a JOIN in the main query.
+   For @OneToMany  → Hibernate's default strategy is not to JOIN by default.
+   Instead, it often uses a secondary select (one query per collection) unless configured otherwise.
+    */
+    @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
+    @BatchSize(size = 10)
+//    @SQLRestriction("status = 'ACTIVE'")
     private List<Job> jobs = new ArrayList<>();
 
 }
