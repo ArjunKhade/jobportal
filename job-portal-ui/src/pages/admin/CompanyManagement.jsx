@@ -6,7 +6,7 @@ import { API_ENDPOINTS } from '../../config/api';
 
 const CompanyManagement = () => {
   const { theme } = useTheme();
-  const { companies: contextCompanies, loading: contextLoading, refetch } = useCompanies();
+  const { companies: contextCompanies, loading: contextLoading, forceRefresh } = useCompanies();
   const [editingCompanyId, setEditingCompanyId] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -40,6 +40,9 @@ const CompanyManagement = () => {
       // Prepare data for backend
       const dataToSend = {
         ...formData,
+        locations: Array.isArray(formData.locations)
+          ? formData.locations.join(', ')
+          : formData.locations,
         rating: formData.rating ? parseFloat(formData.rating) : null,
         founded: formData.founded ? parseInt(formData.founded) : null,
         employees: formData.employees ? parseInt(formData.employees) : null
@@ -48,13 +51,13 @@ const CompanyManagement = () => {
       if (companyId) {
         // Update existing company
         await httpClient.put(
-          API_ENDPOINTS.COMPANY_BY_ID(companyId),
+          API_ENDPOINTS.ADMIN_COMPANY_BY_ID(companyId),
           dataToSend
         );
         setSuccess('Company updated successfully');
       } else {
         // Create new company
-        await httpClient.post(API_ENDPOINTS.COMPANIES, dataToSend);
+        await httpClient.post(API_ENDPOINTS.ADMIN_COMPANIES, dataToSend);
         setSuccess('Company created successfully');
       }
 
@@ -64,7 +67,7 @@ const CompanyManagement = () => {
       setIsAddingNew(false);
 
       // Refresh companies data from backend to get latest
-      await refetch();
+      await forceRefresh();
 
       // Hide success message after 3 seconds
       setTimeout(() => setSuccess(''), 3000);
@@ -87,7 +90,9 @@ const CompanyManagement = () => {
       industry: company.industry || '',
       size: company.size || '',
       rating: company.rating || '',
-      locations: company.locations || '',
+      locations: Array.isArray(company.locations)
+        ? company.locations.join(', ')
+        : (company.locations || ''),
       founded: company.founded || '',
       description: company.description || '',
       employees: company.employees || '',
@@ -118,12 +123,12 @@ const CompanyManagement = () => {
     if (!deleteConfirmation) return;
 
     try {
-      await httpClient.delete(API_ENDPOINTS.COMPANY_BY_ID(deleteConfirmation.id));
+      await httpClient.delete(API_ENDPOINTS.ADMIN_COMPANY_BY_ID(deleteConfirmation.id));
       setSuccess('Company deleted successfully');
       setDeleteConfirmation(null);
 
       // Refresh companies data from backend to get latest
-      await refetch();
+      await forceRefresh();
     } catch (err) {
       console.error('Error deleting company:', err);
       setError(err.response?.data?.message || 'Failed to delete company');
