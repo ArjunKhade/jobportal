@@ -1,6 +1,8 @@
 package com.example.jobportal_api.repository;
 
 import com.example.jobportal_api.entity.Company;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -19,6 +21,14 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
     @Query(value = "SELECT DISTINCT c.* FROM companies c JOIN jobs j ON c.id = j.company_id WHERE j.status = ?1", nativeQuery = true)
     List<Company> findAllCompaniesWithJobsStatusActiveNative(String status);
 
+    @CacheEvict(value = "companies", allEntries = true)
+    void deleteById(Long id);
+
+    @CacheEvict(value = "companies", allEntries = true)
+    Company save(Company entity);
+
+//    @CachePut(value = "companies", key = "#company.id")
+    @CacheEvict(value = "companies", allEntries = true)
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     int updateCompanyDetails(
             @Param("id") Long id,

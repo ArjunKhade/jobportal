@@ -9,6 +9,7 @@ import com.example.jobportal_api.repository.CompanyRepository;
 import com.example.jobportal_api.company.service.ICompanyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ public class CompanyServiceImpl implements ICompanyService {
 
     private final CompanyRepository companyRepository;
 
+    @Cacheable("companies")
     @Override
     public List<CompanyDto> getAllComapanies() {
         List<Company> companyList = this.companyRepository.findAllCompaniesWithJobsStatusActive(ApplicationConstants.ACTIVE_STATUS);
