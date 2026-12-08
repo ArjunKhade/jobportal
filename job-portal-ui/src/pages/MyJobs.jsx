@@ -78,6 +78,9 @@ const MyJobs = () => {
         job.id === jobId ? response.data : job
       ));
 
+      // Refresh global jobs cache so JobDetail can find newly activated jobs
+      await forceRefresh();
+
       setSuccess(`Job status updated to ${newStatus}`);
       setTimeout(() => setSuccess(''), 3000);
 

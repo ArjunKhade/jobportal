@@ -47,6 +47,8 @@ public class JobPortalSecurityConfig {
     @Qualifier("adminPaths")
     private final List<String> adminPaths;
 
+    @Qualifier("employerPaths")
+    private final List<String> employerPaths;
 
     @Bean
     SecurityFilterChain customSecurityFilterChain(HttpSecurity http){
@@ -57,6 +59,7 @@ public class JobPortalSecurityConfig {
                 .authorizeHttpRequests((requests) -> {
                     publicPaths.forEach(path -> requests.requestMatchers(path).permitAll());
                     adminPaths.forEach(path -> requests.requestMatchers(path).hasRole(ApplicationConstants.ADMIN));
+                    employerPaths.forEach(path -> requests.requestMatchers(path).hasRole(ApplicationConstants.EMPLOYER));
                     securedPaths.forEach(path -> requests.requestMatchers(path).authenticated());
                     requests.anyRequest().denyAll();
                 })

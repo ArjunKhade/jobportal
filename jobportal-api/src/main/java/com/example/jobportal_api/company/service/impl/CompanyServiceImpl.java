@@ -7,6 +7,7 @@ import com.example.jobportal_api.entity.Company;
 import com.example.jobportal_api.entity.Job;
 import com.example.jobportal_api.repository.CompanyRepository;
 import com.example.jobportal_api.company.service.ICompanyService;
+import com.example.jobportal_api.util.ApplicationUtility;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.Cacheable;
@@ -51,39 +52,12 @@ public class CompanyServiceImpl implements ICompanyService {
                 .website(company.getWebsite())
                 .createdAt(company.getCreatedAt())
                 .jobs(company.getJobs().stream()
-                        .map(this::transformJobToDto)
+                        .map(ApplicationUtility::transformJobToDto)
                         .collect(Collectors.toList()))
                 .build();
     }
 
-    private JobDto transformJobToDto(Job job) {
-        return new JobDto(
-                job.getId(),
-                job.getTitle(),
-                job.getCompany().getId(),
-                job.getCompany().getName(),
-                job.getCompany().getLogo(),
-                job.getLocation(),
-                job.getWorkType(),
-                job.getJobType(),
-                job.getCategory(),
-                job.getExperienceLevel(),
-                job.getSalaryMin(),
-                job.getSalaryMax(),
-                job.getSalaryCurrency(),
-                job.getSalaryPeriod(),
-                job.getDescription(),
-                job.getRequirements(),
-                job.getBenefits(),
-                job.getPostedDate(),
-                job.getApplicationDeadline(),
-                job.getApplicationsCount(),
-                job.getFeatured(),
-                job.getUrgent(),
-                job.getRemote(),
-                job.getStatus()
-        );
-    }
+
 
     @Override
     public List<CompanyDto> getAllCompaniesForAdmin() {

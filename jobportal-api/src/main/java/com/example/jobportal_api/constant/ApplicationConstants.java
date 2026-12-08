@@ -19,6 +19,8 @@ public class ApplicationConstants {
     /** System */
     public static final String ADMIN = "ADMIN";
     public static final String SYSTEM = "SYSTEM";
+    public static final String EMPLOYER = "EMPLOYER";
+
 
     /** JWT */
     public static final String JWT_SECRET_KEY = "JWT_SECRET";
