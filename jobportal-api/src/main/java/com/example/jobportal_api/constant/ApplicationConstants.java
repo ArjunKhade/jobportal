@@ -15,11 +15,14 @@ public class ApplicationConstants {
     public static final String ACTIVE_STATUS = "ACTIVE";
     public static final String NEW_STATUS = "NEW";
     public static final String CLOSED_STATUS = "CLOSED";
+    public static final String PENDING = "PENDING";
+
 
     /** System */
     public static final String ADMIN = "ADMIN";
     public static final String SYSTEM = "SYSTEM";
     public static final String EMPLOYER = "EMPLOYER";
+    public static final String JOB_SEEKER = "JOB_SEEKER";
 
 
     /** JWT */
