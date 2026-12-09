@@ -1,17 +1,24 @@
 package com.example.jobportal_api.job.service.impl;
 
+import com.example.jobportal_api.dto.JobApplicationDto;
 import com.example.jobportal_api.dto.JobDto;
+import com.example.jobportal_api.dto.UpdateJobApplicationDto;
 import com.example.jobportal_api.entity.Job;
+import com.example.jobportal_api.entity.JobApplication;
 import com.example.jobportal_api.entity.JobPortalUser;
 import com.example.jobportal_api.job.service.IJobService;
+import com.example.jobportal_api.repository.JobApplicationRepository;
 import com.example.jobportal_api.repository.JobPortalUserRepository;
 import com.example.jobportal_api.repository.JobRepository;
 import com.example.jobportal_api.util.ApplicationUtility;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.time.Instant;
 import java.util.List;
@@ -24,6 +31,8 @@ public class JobServiceImpl implements IJobService {
 
     private final JobRepository jobRepository;
     private final JobPortalUserRepository userRepository;
+    private final JobApplicationRepository jobApplicationRepository;
+
 
     @Override
     public List<JobDto> getEmployerJobs(String employerEmail) {
@@ -77,6 +86,22 @@ public class JobServiceImpl implements IJobService {
         job.setCompany(employer.getCompany());
         Job savedJob = jobRepository.save(job);
         return ApplicationUtility.transformJobToDto(savedJob);
+    }
+
+    @Override
+    public List<JobApplicationDto> getApplicationsByJobForEmployer(Long jobId) {
+        List<JobApplication> applications = jobApplicationRepository.findByJobIdOrderByAppliedAtAsc(jobId);
+        return applications.stream()
+                .map(jobApplication -> ApplicationUtility.mapToJobApplicationDto(jobApplication))
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    @Override
+    public boolean updateJobApplication(UpdateJobApplicationDto dto) {
+        int updatedRows = jobApplicationRepository.updateStatusAndNotesById(
+                dto.status().name(), dto.notes(),dto.applicationId(), ApplicationUtility.getLoggedInUser());
+        return updatedRows > 0;
     }
 
     private Job tranformDtoToEntity(JobDto jobDto) {

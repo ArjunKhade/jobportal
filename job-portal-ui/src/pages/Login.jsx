@@ -141,6 +141,19 @@ const Login = () => {
                 <div className="space-y-2">
                   <button
                     type="button"
+                    onClick={() => fillDemoCredentials("admin")}
+                    className={`w-full p-2 text-left ${theme === "dark"
+                        ? "bg-gray-700 border border-gray-600 hover:bg-gray-600"
+                        : "bg-white border border-gray-200 hover:bg-gray-50"
+                      } rounded-lg transition-colors text-sm`}
+                  >
+                    <div className="font-medium text-blue-700">Admin</div>
+                    <div className="text-gray-500">
+                      admin@gmail.com / Admin@7564
+                    </div>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => fillDemoCredentials("employer")}
                     className={`w-full p-2 text-left ${theme === "dark"
                         ? "bg-gray-700 border border-gray-600 hover:bg-gray-600"
@@ -163,19 +176,6 @@ const Login = () => {
                     <div className="font-medium text-blue-700">Job Seeker</div>
                     <div className="text-gray-500">
                       user@gmail.com / User@7564
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fillDemoCredentials("admin")}
-                    className={`w-full p-2 text-left ${theme === "dark"
-                        ? "bg-gray-700 border border-gray-600 hover:bg-gray-600"
-                        : "bg-white border border-gray-200 hover:bg-gray-50"
-                      } rounded-lg transition-colors text-sm`}
-                  >
-                    <div className="font-medium text-blue-700">Admin</div>
-                    <div className="text-gray-500">
-                      admin@gmail.com / Admin@7564
                     </div>
                   </button>
                 </div>

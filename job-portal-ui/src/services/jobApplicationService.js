@@ -108,8 +108,8 @@ export const getCompanyApplications = async () => {
 export const updateApplicationStatus = async (applicationId, status, notes = '') => {
   try {
     const response = await httpClient.patch(
-      API_ENDPOINTS.UPDATE_APPLICATION_STATUS(applicationId),
-      { status, notes }
+      API_ENDPOINTS.UPDATE_APPLICATION_STATUS(),
+      { applicationId, status, notes }
     );
     return response.data;
   } catch (error) {

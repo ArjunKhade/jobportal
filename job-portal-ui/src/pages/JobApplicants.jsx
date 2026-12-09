@@ -199,15 +199,15 @@ const JobApplicants = () => {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Applied':
+      case 'PENDING':
         return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'In Review':
+      case 'IN_REVIEW':
         return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'Interview':
+      case 'INTERVIEW':
         return 'bg-purple-100 text-purple-800 border-purple-200';
-      case 'Rejected':
+      case 'REJECTED':
         return 'bg-red-100 text-red-800 border-red-200';
-      case 'Hired':
+      case 'HIRED':
         return 'bg-green-100 text-green-800 border-green-200';
       default:
         return 'bg-gray-100 text-gray-800 border-gray-200';
@@ -216,16 +216,16 @@ const JobApplicants = () => {
 
   const filteredApplications = applications.filter(app => {
     if (filter === 'all') return true;
-    return app.applicant.status.toLowerCase().replace(' ', '') === filter;
+    return app.applicant.status === filter;
   });
 
   const statusCounts = {
     all: applications.length,
-    applied: applications.filter(app => app.applicant.status === 'Applied').length,
-    inreview: applications.filter(app => app.applicant.status === 'In Review').length,
-    interview: applications.filter(app => app.applicant.status === 'Interview').length,
-    hired: applications.filter(app => app.applicant.status === 'Hired').length,
-    rejected: applications.filter(app => app.applicant.status === 'Rejected').length,
+    PENDING: applications.filter(app => app.applicant.status === 'PENDING').length,
+    IN_REVIEW: applications.filter(app => app.applicant.status === 'IN_REVIEW').length,
+    INTERVIEW: applications.filter(app => app.applicant.status === 'INTERVIEW').length,
+    HIRED: applications.filter(app => app.applicant.status === 'HIRED').length,
+    REJECTED: applications.filter(app => app.applicant.status === 'REJECTED').length,
   };
 
   // Show loading state while auth is initializing
@@ -345,11 +345,11 @@ const JobApplicants = () => {
           <div className="flex flex-wrap gap-2">
             {[
               { key: 'all', label: 'All Applications' },
-              { key: 'applied', label: 'Applied' },
-              { key: 'inreview', label: 'In Review' },
-              { key: 'interview', label: 'Interview' },
-              { key: 'hired', label: 'Hired' },
-              { key: 'rejected', label: 'Rejected' }
+              { key: 'PENDING', label: 'Applied' },
+              { key: 'IN_REVIEW', label: 'In Review' },
+              { key: 'INTERVIEW', label: 'Interview' },
+              { key: 'HIRED', label: 'Hired' },
+              { key: 'REJECTED', label: 'Rejected' }
             ].map(({ key, label }) => (
               <button
                 key={key}
@@ -439,11 +439,11 @@ const JobApplicants = () => {
                         onChange={(e) => handleStatusChange(application.applicationId, e.target.value)}
                         className="px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-300 outline-none"
                       >
-                        <option value="Applied">Applied</option>
-                        <option value="In Review">In Review</option>
-                        <option value="Interview">Interview</option>
-                        <option value="Hired">Hired</option>
-                        <option value="Rejected">Rejected</option>
+                        <option value="PENDING">Applied</option>
+                        <option value="IN_REVIEW">In Review</option>
+                        <option value="INTERVIEW">Interview</option>
+                        <option value="HIRED">Hired</option>
+                        <option value="REJECTED">Rejected</option>
                       </select>
                     </div>
 
