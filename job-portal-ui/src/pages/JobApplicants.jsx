@@ -17,6 +17,8 @@ const JobApplicants = () => {
   const [showContactModal, setShowContactModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [draftUpdates, setDraftUpdates] = useState({});
+  const [updatingId, setUpdatingId] = useState(null);
 
   // Prevent body scroll when modal is open
   useEffect(() => {
@@ -141,13 +143,23 @@ const JobApplicants = () => {
               profileImage: profilePictureBase64,
               portfolio: profile?.portfolioWebsite || null,
               appliedAt: app.appliedAt,
-              status: app.status || 'PENDING'
+              status: app.status || 'PENDING',
+              notes: app.notes || ''
             }
           };
         });
 
         console.log('[JobApplicants] Transformed applications:', transformedApplications);
         setApplications(transformedApplications);
+
+        const initialDrafts = {};
+        transformedApplications.forEach(app => {
+          initialDrafts[app.applicationId] = {
+            status: app.applicant.status,
+            notes: app.applicant.notes
+          };
+        });
+        setDraftUpdates(initialDrafts);
       } catch (error) {
         console.error('[JobApplicants] Error loading job applications:', error);
         showNotification('Failed to load applications', 'error');
@@ -164,23 +176,47 @@ const JobApplicants = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const handleStatusChange = async (applicationId, newStatus) => {
+  const handleDraftChange = (applicationId, field, value) => {
+    setDraftUpdates(prev => ({
+      ...prev,
+      [applicationId]: {
+        status: prev[applicationId]?.status ?? 'PENDING',
+        notes: prev[applicationId]?.notes ?? '',
+        [field]: value
+      }
+    }));
+  };
+
+  const handleUpdateApplication = async (applicationId) => {
+    const draft = draftUpdates[applicationId];
+    if (!draft) return;
+
     try {
-      await jobApplicationService.updateApplicationStatus(applicationId, newStatus);
+      setUpdatingId(applicationId);
+      await jobApplicationService.updateApplicationStatus(applicationId, draft.status, draft.notes);
 
       // Update local state
       setApplications(prev =>
         prev.map(app =>
           app.applicationId === applicationId
-            ? { ...app, applicant: { ...app.applicant, status: newStatus } }
+            ? {
+                ...app,
+                applicant: {
+                  ...app.applicant,
+                  status: draft.status,
+                  notes: draft.notes
+                }
+              }
             : app
         )
       );
 
-      showNotification('Application status updated successfully!');
+      showNotification('Application updated successfully!');
     } catch (error) {
-      console.error('Error updating application status:', error);
-      showNotification('Failed to update application status', 'error');
+      console.error('Error updating application:', error);
+      showNotification('Failed to update application', 'error');
+    } finally {
+      setUpdatingId(null);
     }
   };
 
@@ -429,15 +465,15 @@ const JobApplicants = () => {
                     </div>
                   </div>
 
-                  <div className="lg:ml-8 lg:text-right">
-                    <div className="mb-4">
+                  <div className="lg:ml-8 lg:text-right w-full lg:w-56 mt-4 lg:mt-0">
+                    <div className="mb-3">
                       <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                        Update Status
+                        Status
                       </label>
                       <select
-                        value={application.applicant.status}
-                        onChange={(e) => handleStatusChange(application.applicationId, e.target.value)}
-                        className="px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-300 outline-none"
+                        value={draftUpdates[application.applicationId]?.status ?? application.applicant.status}
+                        onChange={(e) => handleDraftChange(application.applicationId, 'status', e.target.value)}
+                        className="w-full px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-300 outline-none"
                       >
                         <option value="PENDING">Applied</option>
                         <option value="IN_REVIEW">In Review</option>
@@ -447,7 +483,28 @@ const JobApplicants = () => {
                       </select>
                     </div>
 
+                    <div className="mb-4">
+                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                        Notes
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={draftUpdates[application.applicationId]?.notes ?? application.applicant.notes}
+                        onChange={(e) => handleDraftChange(application.applicationId, 'notes', e.target.value)}
+                        placeholder="Add notes..."
+                        className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-300 outline-none resize-none text-sm"
+                      />
+                    </div>
+
                     <div className="flex flex-col gap-2">
+                      <button
+                        onClick={() => handleUpdateApplication(application.applicationId)}
+                        disabled={updatingId === application.applicationId}
+                        className="px-6 py-2 bg-green-600 dark:bg-green-700 text-white rounded-xl hover:bg-green-700 dark:hover:bg-green-600 transition-colors font-semibold text-center disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {updatingId === application.applicationId ? 'Updating...' : 'Update'}
+                      </button>
+
                       <button
                         onClick={() => {
                           setSelectedApplicant(application.applicant);
